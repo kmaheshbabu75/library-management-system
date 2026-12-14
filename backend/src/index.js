@@ -1,5 +1,6 @@
 import express from 'express';
 import pool, { poolError } from './db.js';
+import authRoutes from './routes/auth.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -26,6 +27,8 @@ app.get('/api/health', async (req, res) => {
     });
   }
 });
+
+app.use('/api/auth', authRoutes);
 
 app.listen(PORT, () => {
   console.log(`Backend server running on http://localhost:${PORT}`);

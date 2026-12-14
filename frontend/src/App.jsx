@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Books from './pages/Books.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Landing from './pages/Landing.jsx';
@@ -16,11 +17,15 @@ export default function App() {
       <Route path="/register" element={<Register />} />
       <Route path="/login" element={<Login />} />
 
-      <Route element={<Navbar />}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/books" element={<Books />} />
-        <Route path="/loans" element={<Loans />} />
-        <Route path="/members" element={<Members />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<Navbar />}>
+          <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/members" element={<Members />} />
+          </Route>
+          <Route path="/books" element={<Books />} />
+          <Route path="/loans" element={<Loans />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<NotFound />} />

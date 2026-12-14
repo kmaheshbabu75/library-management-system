@@ -1,11 +1,43 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { user, loading: authLoading, login } = useAuth();
 
-  function handleSubmit(event) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(location.state?.message || '');
+
+  if (!authLoading && user) {
+    return <Navigate to={user.role === 'admin' ? '/dashboard' : '/books'} replace />;
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault();
-    navigate('/dashboard');
+    setError('');
+    setSuccess('');
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      setError('Email and password are required');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const loggedInUser = await login(cleanEmail, password);
+      setSuccess('Logged in! Redirecting...');
+      navigate(loggedInUser.role === 'admin' ? '/dashboard' : '/books', { replace: true });
+    } catch (err) {
+      setError(err.message || 'Invalid email or password');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -28,6 +60,24 @@ export default function Login() {
         <div className="w-full max-w-md">
           <h1 className="font-heading text-3xl font-bold text-ink">Log in</h1>
 
+          {error && (
+            <div
+              role="alert"
+              className="mt-4 rounded-lg border border-[#F3C6BE] bg-[#FDECE9] px-3.5 py-2.5 text-sm text-overdue"
+            >
+              {error}
+            </div>
+          )}
+
+          {success && (
+            <div
+              role="status"
+              className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800"
+            >
+              {success}
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
               <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink">
@@ -37,7 +87,10 @@ export default function Login() {
                 id="email"
                 name="email"
                 type="email"
-                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-primary"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={submitting}
+                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-primary disabled:opacity-60"
               />
             </div>
 
@@ -49,15 +102,19 @@ export default function Login() {
                 id="password"
                 name="password"
                 type="password"
-                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-primary"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={submitting}
+                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-primary disabled:opacity-60"
               />
             </div>
 
             <button
               type="submit"
-              className="mt-2 w-full cursor-pointer rounded-lg bg-primary py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-95"
+              disabled={submitting}
+              className="mt-2 w-full cursor-pointer rounded-lg bg-primary py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Log in
+              {submitting ? 'Logging in...' : 'Log in'}
             </button>
           </form>
 

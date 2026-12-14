@@ -1,15 +1,27 @@
 import { useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
-
-const navItems = [
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/books', label: 'Books' },
-  { to: '/loans', label: 'Loans' },
-  { to: '/members', label: 'Members' },
-];
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Navbar({ children }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const homePath = user?.role === 'admin' ? '/dashboard' : '/books';
+
+  const navItems =
+    user?.role === 'admin'
+      ? [
+          { to: '/dashboard', label: 'Dashboard' },
+          { to: '/books', label: 'Books' },
+          { to: '/loans', label: 'Loans' },
+          { to: '/members', label: 'Members' },
+        ]
+      : [
+          { to: '/books', label: 'Books' },
+          { to: '/loans', label: 'Loans' },
+        ];
 
   const linkClass = ({ isActive }) =>
     `block rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${
@@ -18,11 +30,22 @@ export default function Navbar({ children }) {
         : 'text-slate-300 hover:bg-white/10 hover:text-white'
     }`;
 
+  async function handleLogout() {
+    setLoggingOut(true);
+    setMenuOpen(false);
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
   return (
     <div className="min-h-screen bg-background md:flex">
       {/* Mobile top bar */}
       <header className="flex items-center justify-between bg-sidebar px-4 py-3.5 text-white md:hidden">
-        <Link to="/dashboard" className="font-heading text-xl font-bold tracking-tight">
+        <Link to={homePath} className="font-heading text-xl font-bold tracking-tight">
           Shelfwise
         </Link>
         <button
@@ -55,20 +78,21 @@ export default function Navbar({ children }) {
               {item.label}
             </NavLink>
           ))}
-          <Link
-            to="/"
-            onClick={() => setMenuOpen(false)}
-            className="block rounded-lg px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className="block w-full cursor-pointer rounded-lg px-4 py-2.5 text-left text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white disabled:opacity-60"
           >
-            Log out
-          </Link>
+            {loggingOut ? 'Logging out...' : 'Log out'}
+          </button>
         </nav>
       )}
 
       {/* Desktop sidebar */}
       <aside className="hidden w-60 shrink-0 flex-col bg-sidebar px-4 py-7 text-white md:flex">
         <Link
-          to="/dashboard"
+          to={homePath}
           className="mb-8 px-4 font-heading text-xl font-bold tracking-tight text-white"
         >
           Shelfwise
@@ -80,12 +104,14 @@ export default function Navbar({ children }) {
               {item.label}
             </NavLink>
           ))}
-          <Link
-            to="/"
-            className="block rounded-lg px-4 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className="block w-full cursor-pointer rounded-lg px-4 py-2.5 text-left text-sm font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-60"
           >
-            Log out
-          </Link>
+            {loggingOut ? 'Logging out...' : 'Log out'}
+          </button>
         </nav>
       </aside>
 
