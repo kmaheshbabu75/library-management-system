@@ -1,4 +1,5 @@
 import mysql from 'mysql2/promise';
+import { buildMysqlOptions } from './utils/mysqlOptions.js';
 
 let pool = null;
 let poolError = null;
@@ -8,7 +9,7 @@ if (!process.env.DATABASE_URL) {
 } else {
   try {
     pool = mysql.createPool({
-      uri: process.env.DATABASE_URL,
+      ...buildMysqlOptions(process.env.DATABASE_URL),
       dateStrings: true,
       waitForConnections: true,
       connectionLimit: 10,

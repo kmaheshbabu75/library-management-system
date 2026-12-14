@@ -1,6 +1,7 @@
 // scripts/seed-books.js
 // run: node --env-file=.env scripts/seed-books.js
 import mysql from 'mysql2/promise';
+import { buildMysqlOptions } from '../src/utils/mysqlOptions.js';
 
 const { DATABASE_URL } = process.env;
 if (!DATABASE_URL) throw new Error('Set DATABASE_URL');
@@ -80,7 +81,7 @@ const seedBooks = [
   },
 ];
 
-const db = await mysql.createConnection(DATABASE_URL);
+const db = await mysql.createConnection(buildMysqlOptions(DATABASE_URL));
 
 try {
   const [catRows] = await db.execute('SELECT id, name FROM categories');
