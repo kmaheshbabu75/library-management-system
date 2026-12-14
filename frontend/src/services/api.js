@@ -26,6 +26,16 @@ export const api = {
     request('/api/auth/login', { method: 'POST', body: JSON.stringify(body) }),
   logout: () => request('/api/auth/logout', { method: 'POST' }),
   getMe: () => request('/api/auth/me'),
+  getCategories: () => request('/api/categories'),
+  getBooks: (query = '') => {
+    const trimmed = query.trim();
+    return request(trimmed ? `/api/books?q=${encodeURIComponent(trimmed)}` : '/api/books');
+  },
+  createBook: (body) =>
+    request('/api/books', { method: 'POST', body: JSON.stringify(body) }),
+  updateBook: (id, body) =>
+    request(`/api/books/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deleteBook: (id) => request(`/api/books/${id}`, { method: 'DELETE' }),
   get: (path) => request(path),
   post: (path, body) =>
     request(path, { method: 'POST', body: JSON.stringify(body) }),
