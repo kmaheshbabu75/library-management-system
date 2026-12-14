@@ -1,3 +1,9 @@
+let unauthorizedHandler = null;
+
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = handler;
+}
+
 async function request(path, options = {}) {
   const { headers, ...rest } = options;
   const res = await fetch(path, {
@@ -11,6 +17,14 @@ async function request(path, options = {}) {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    if (
+      res.status === 401 &&
+      !path.startsWith('/api/auth/login') &&
+      !path.startsWith('/api/auth/register') &&
+      !path.startsWith('/api/auth/me')
+    ) {
+      unauthorizedHandler?.();
+    }
     const error = new Error(data.message || data.error || 'Request failed');
     error.status = res.status;
     error.data = data;
@@ -41,10 +55,6 @@ export const api = {
     request('/api/loans', { method: 'POST', body: JSON.stringify(body) }),
   getLoanCharge: (id) => request(`/api/loans/${id}/charge`),
   returnLoan: (id) => request(`/api/loans/${id}/return`, { method: 'PUT' }),
-  get: (path) => request(path),
-  post: (path, body) =>
-    request(path, { method: 'POST', body: JSON.stringify(body) }),
-  put: (path, body) =>
-    request(path, { method: 'PUT', body: JSON.stringify(body) }),
-  del: (path) => request(path, { method: 'DELETE' }),
+  getStats: () => request('/api/stats'),
+  getMembers: () => request('/api/members'),
 };

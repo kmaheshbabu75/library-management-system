@@ -2,13 +2,10 @@ import { Router } from 'express';
 import { FINE_PER_DAY, LOAN_DAYS } from '../config.js';
 import pool, { poolError } from '../db.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
+import { getTodayIST } from '../utils/date.js';
 
 const router = Router();
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function getTodayIST() {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-}
 
 function isValidDateString(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;

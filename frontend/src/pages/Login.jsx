@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, loading: authLoading, login } = useAuth();
+  const { user, loading: authLoading, sessionExpired, clearSessionExpired, login } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -21,6 +21,7 @@ export default function Login() {
     event.preventDefault();
     setError('');
     setSuccess('');
+    clearSessionExpired();
 
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !password) {
@@ -60,6 +61,15 @@ export default function Login() {
         <div className="w-full max-w-md">
           <h1 className="font-heading text-3xl font-bold text-ink">Log in</h1>
 
+          {sessionExpired && !error && !success && (
+            <div
+              role="status"
+              className="mt-4 rounded-lg border border-highlight/60 bg-highlight/15 px-3.5 py-2.5 text-sm text-ink"
+            >
+              Your session expired. Please log in again.
+            </div>
+          )}
+
           {error && (
             <div
               role="alert"
@@ -78,7 +88,7 @@ export default function Login() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
             <div>
               <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink">
                 Email

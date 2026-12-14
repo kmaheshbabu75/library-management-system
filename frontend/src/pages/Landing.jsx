@@ -32,7 +32,7 @@ export default function Landing() {
         <Link to="/" className="font-heading text-xl font-bold tracking-tight text-ink">
           Shelfwise
         </Link>
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <Link
             to="/login"
             className="text-sm font-medium text-ink transition-colors hover:text-primary"
@@ -76,12 +76,12 @@ export default function Landing() {
           </div>
 
           {/* Book-spine illustration card */}
-          <div className="rounded-2xl bg-sidebar p-8 sm:p-10 shadow-sm">
-            <div className="flex h-56 items-end justify-center gap-4 px-2 sm:gap-5">
+          <div className="rounded-2xl bg-sidebar p-6 sm:p-10 shadow-sm">
+            <div className="flex h-56 items-end justify-center gap-2.5 px-2 sm:gap-5">
               {shelfBars.map((bar, index) => (
                 <div
                   key={index}
-                  className={`w-9 rounded-t-md sm:w-11 ${bar.height} ${bar.color}`}
+                  className={`w-7 rounded-t-md sm:w-11 ${bar.height} ${bar.color}`}
                 />
               ))}
             </div>

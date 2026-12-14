@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Register() {
   const navigate = useNavigate();
-  const { user, loading: authLoading, register } = useAuth();
+  const { user, loading: authLoading, clearSessionExpired, register } = useAuth();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -29,6 +29,7 @@ export default function Register() {
     event.preventDefault();
     setError('');
     setSuccess('');
+    clearSessionExpired();
 
     const cleanName = name.trim();
     const cleanEmail = email.trim().toLowerCase();
@@ -107,7 +108,7 @@ export default function Register() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
             <div>
               <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-ink">
                 Full name

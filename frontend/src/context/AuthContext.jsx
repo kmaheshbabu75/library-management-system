@@ -1,11 +1,23 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { api } from '../services/api.js';
+import { api, setUnauthorizedHandler } from '../services/api.js';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [sessionExpired, setSessionExpired] = useState(false);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setUser((prev) => {
+        if (prev) setSessionExpired(true);
+        return null;
+      });
+    });
+
+    return () => setUnauthorizedHandler(null);
+  }, []);
 
   useEffect(() => {
     let ignore = false;
@@ -35,6 +47,7 @@ export function AuthProvider({ children }) {
 
   async function login(email, password) {
     const data = await api.login({ email, password });
+    setSessionExpired(false);
     setUser(data.user);
     return data.user;
   }
@@ -44,6 +57,7 @@ export function AuthProvider({ children }) {
   }
 
   async function logout() {
+    setSessionExpired(false);
     try {
       await api.logout();
     } finally {
@@ -51,8 +65,22 @@ export function AuthProvider({ children }) {
     }
   }
 
+  function clearSessionExpired() {
+    setSessionExpired(false);
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        sessionExpired,
+        clearSessionExpired,
+        login,
+        register,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

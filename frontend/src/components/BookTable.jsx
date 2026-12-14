@@ -1,8 +1,4 @@
-function formatRupees(value) {
-  const num = Number(value);
-  if (!Number.isFinite(num)) return `₹${value}`;
-  return Number.isInteger(num) ? `₹${num}` : `₹${num.toFixed(2)}`;
-}
+import { formatRupees } from '../utils/format.js';
 
 export default function BookTable({ books, isAdmin, searchQuery, onEdit, onDelete }) {
   if (books.length === 0) {
