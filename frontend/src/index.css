@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #F6F7FB;
+  --color-sidebar: #151B3B;
+  --color-ink: #151B3B;
+  --color-primary: #3538CD;
+  --color-highlight: #F5B52E;
+  --color-overdue: #8F2415;
+
+  --font-heading: "Bricolage Grotesque", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+  }
+}
