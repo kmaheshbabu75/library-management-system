@@ -36,6 +36,11 @@ export const api = {
   updateBook: (id, body) =>
     request(`/api/books/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   deleteBook: (id) => request(`/api/books/${id}`, { method: 'DELETE' }),
+  getLoans: () => request('/api/loans'),
+  issueLoan: (body) =>
+    request('/api/loans', { method: 'POST', body: JSON.stringify(body) }),
+  getLoanCharge: (id) => request(`/api/loans/${id}/charge`),
+  returnLoan: (id) => request(`/api/loans/${id}/return`, { method: 'PUT' }),
   get: (path) => request(path),
   post: (path, body) =>
     request(path, { method: 'POST', body: JSON.stringify(body) }),
